@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Army Agniveer GD Mock Tests</title>
+  <style>
+    body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f5f6fa;}
+    header{padding:16px 20px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.08);position:sticky;top:0;z-index:5}
+    h1{margin:0;font-size:22px}
+    main{max-width:960px;margin:0 auto;padding:16px}
+    .card{background:#fff;border-radius:10px;box-shadow:0 3px 10px rgba(0,0,0,.08);padding:18px;margin-bottom:20px}
+    .btn{border:0;border-radius:8px;background:#0d6efd;color:#fff;padding:10px 16px;font-weight:600;cursor:pointer}
+    .btn:disabled{opacity:.6;cursor:not-allowed}
+    .btn.outline{background:transparent;border:2px solid #0d6efd;color:#0d6efd}
+    .btn-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+    .timer{font-weight:700}
+    .qtext{margin:0 0 12px 0;font-size:18px}
+    .opt{margin:8px 0;display:flex;gap:8px;align-items:flex-start}
+    .opt input{margin-top:3px}
+    .status{margin:10px 0}
+    hr{border:none;border-top:1px solid #e7e7e7;margin:16px 0}
+    .good{color:#1f883d;font-weight:700}
+    .bad{color:#d1242f;font-weight:700}
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Army Agniveer GD Mock Tests</h1>
+</header>
+
+<main>
+  <!-- Start Screen -->
+  <section id="start" class="card">
+    <h2>सभी Mock Tests</h2>
+    <p>कुल 50 Mock Tests उपलब्ध हैं। प्रत्येक में 50 प्रश्न और समय 60 मिनट।</p>
+    <div id="mockList"></div>
+  </section>
+
+  <!-- Quiz Screen -->
+  <section id="quiz" class="card" style="display:none;">
+    <div class="status">
+      ⏰ शेष समय: <span id="timer" class="timer">60:00</span>
+      &nbsp;&nbsp;|&nbsp;&nbsp; प्रश्न <span id="qNo">1</span> / <span id="qTotal">50</span>
+    </div>
+    <hr/>
+    <p id="qText" class="qtext"></p>
+    <div id="options"></div>
+
+    <div class="btn-row">
+      <button class="btn outline" onclick="prevQ()">⬅ पिछला</button>
+      <button class="btn outline" onclick="nextQ()">➡ अगला</button>
+      <button class="btn" onclick="submitTest()">✅ Submit</button>
+    </div>
+  </section>
+
+  <!-- Result Screen -->
+  <section id="result" class="card" style="display:none;">
+    <h2>परिणाम</h2>
+    <p>आपका स्कोर: <b id="score"></b></p>
+    <hr/>
+    <div id="review"></div>
+    <div class="btn-row">
+      <button class="btn" onclick="resetAll()">🏠 वापस Mock List</button>
+    </div>
+  </section>
+</main>
+
+<script>
+  // ================== ALL MOCK DATA ==================
+  const MOCKS = {
+    1: 1: {
+  title: "Mock Test 1",
+  questions: [
+    { q: "भारत का राष्ट्रीय पशु कौन सा है?", opt: ["शेर", "बाघ", "हाथी", "गाय"], ans: "बाघ" },
+    { q: "भारत का राष्ट्रीय पक्षी कौन सा है?", opt: ["तोता", "मोर", "कबूतर", "कोयल"], ans: "मोर" },
+    { q: "भारत का राष्ट्रीय फल कौन सा है?", opt: ["सेब", "केला", "आम", "अंगूर"], ans: "आम" },
+    { q: "भारत का राष्ट्रीय खेल कौन सा है?", opt: ["हॉकी", "क्रिकेट", "फुटबॉल", "कबड्डी"], ans: "हॉकी" },
+    { q: "भारत का राष्ट्रीय गीत कौन सा है?", opt: ["वन्दे मातरम्", "जन गण मन", "सारे जहाँ से अच्छा", "जय भारत"], ans: "वन्दे मातरम्" },
+    { q: "‘जन गण मन’ किसने लिखा?", opt: ["बंकिम चंद्र चट्टोपाध्याय", "रवीन्द्रनाथ टैगोर", "महात्मा गांधी", "सुभाष चंद्र बोस"], ans: "रवीन्द्रनाथ टैगोर" },
+    { q: "भारत की राजधानी क्या है?", opt: ["मुंबई", "कोलकाता", "नई दिल्ली", "चेन्नई"], ans: "नई दिल्ली" },
+    { q: "भारत में कुल कितने राज्य हैं? (2023 तक)", opt: ["28", "29", "30", "31"], ans: "28" },
+    { q: "भारत का सबसे बड़ा राज्य (क्षेत्रफल अनुसार) कौन सा है?", opt: ["उत्तर प्रदेश", "महाराष्ट्र", "राजस्थान", "मध्य प्रदेश"], ans: "राजस्थान" },
+    { q: "भारत की सबसे लंबी नदी कौन सी है?", opt: ["गंगा", "यमुना", "ब्रह्मपुत्र", "गोदावरी"], ans: "गंगा" },
+    { q: "भारत का सबसे ऊँचा पर्वत कौन सा है?", opt: ["K2", "एवरेस्ट", "कंचनजंघा", "नंदा देवी"], ans: "कंचनजंघा" },
+    { q: "दुनिया का सबसे ऊँचा पर्वत कौन सा है?", opt: ["K2", "एवरेस्ट", "नंदा देवी", "कंचनजंघा"], ans: "एवरेस्ट" },
+    { q: "सौरमंडल का सबसे बड़ा ग्रह कौन सा है?", opt: ["पृथ्वी", "शनि", "बृहस्पति", "मंगल"], ans: "बृहस्पति" },
+    { q: "किस ग्रह को लाल ग्रह कहा जाता है?", opt: ["शनि", "मंगल", "शुक्र", "बुध"], ans: "मंगल" },
+    { q: "पृथ्वी का सबसे बड़ा महासागर कौन सा है?", opt: ["हिन्द महासागर", "प्रशांत महासागर", "अटलांटिक महासागर", "आर्कटिक महासागर"], ans: "प्रशांत महासागर" },
+    { q: "भारत की पहली महिला प्रधानमंत्री कौन थी?", opt: ["सोनिया गांधी", "इंदिरा गांधी", "सुषमा स्वराज", "प्रतिभा पाटिल"], ans: "इंदिरा गांधी" },
+    { q: "भारत का पहला राष्ट्रपति कौन था?", opt: ["राजेन्द्र प्रसाद", "सर्वपल्ली राधाकृष्णन", "जाकिर हुसैन", "नेहरू"], ans: "राजेन्द्र प्रसाद" },
+    { q: "भारत का पहला उपराष्ट्रपति कौन था?", opt: ["राजेन्द्र प्रसाद", "जाकिर हुसैन", "सर्वपल्ली राधाकृष्णन", "लाल बहादुर शास्त्री"], ans: "सर्वपल्ली राधाकृष्णन" },
+    { q: "भारतीय सेना दिवस कब मनाया जाता है?", opt: ["26 जनवरी", "15 अगस्त", "15 जनवरी", "4 दिसंबर"], ans: "15 जनवरी" },
+    { q: "भारतीय नौसेना दिवस कब मनाया जाता है?", opt: ["26 जनवरी", "4 दिसंबर", "10 मार्च", "15 अगस्त"], ans: "4 दिसंबर" },
+    { q: "गणतंत्र दिवस कब मनाया जाता है?", opt: ["15 अगस्त", "26 जनवरी", "2 अक्टूबर", "14 नवम्बर"], ans: "26 जनवरी" },
+    { q: "स्वतंत्रता दिवस कब मनाया जाता है?", opt: ["26 जनवरी", "2 अक्टूबर", "15 अगस्त", "14 नवम्बर"], ans: "15 अगस्त" },
+    { q: "संविधान दिवस कब मनाया जाता है?", opt: ["26 नवम्बर", "26 जनवरी", "2 अक्टूबर", "15 अगस्त"], ans: "26 नवम्बर" },
+    { q: "राष्ट्रीय विज्ञान दिवस कब मनाया जाता है?", opt: ["15 अगस्त", "26 जनवरी", "28 फरवरी", "14 नवम्बर"], ans: "28 फरवरी" },
+    { q: "भारतीय वायु सेना दिवस कब मनाया जाता है?", opt: ["15 अगस्त", "8 अक्टूबर", "10 मार्च", "26 जनवरी"], ans: "8 अक्टूबर" },
+    { q: "भारत का पहला उपग्रह कौन सा था?", opt: ["भास्कर", "आर्यभट्ट", "INSAT", "रोहिणी"], ans: "आर्यभट्ट" },
+    { q: "भारत की पहली महिला अंतरिक्ष यात्री कौन थी?", opt: ["कल्पना चावला", "सुनीता विलियम्स", "इंदिरा गांधी", "किरण बेदी"], ans: "कल्पना चावला" },
+    { q: "चाँद पर कदम रखने वाला पहला व्यक्ति कौन था?", opt: ["यूरी गागरिन", "बज़ एल्ड्रिन", "निल आर्मस्ट्रांग", "राकेश शर्मा"], ans: "निल आर्मस्ट्रांग" },
+    { q: "राकेश शर्मा किस वर्ष अंतरिक्ष में गए?", opt: ["1980", "1984", "1988", "1992"], ans: "1984" },
+    { q: "‘जय जवान जय किसान’ किसने कहा?", opt: ["महात्मा गांधी", "लाल बहादुर शास्त्री", "नेहरू", "सुभाष चंद्र बोस"], ans: "लाल बहादुर शास्त्री" },
+    { q: "‘दिल्ली चलो’ का नारा किसने दिया?", opt: ["महात्मा गांधी", "लाल बहादुर शास्त्री", "सुभाष चंद्र बोस", "नेहरू"], ans: "सुभाष चंद्र बोस" },
+    { q: "‘भारत छोड़ो आंदोलन’ कब हुआ?", opt: ["1940", "1942", "1945", "1947"], ans: "1942" },
+    { q: "साइमन कमीशन भारत कब आया?", opt: ["1928", "1930", "1935", "1942"], ans: "1928" },
+    { q: "भारत का पहला परमाणु परीक्षण कब हुआ?", opt: ["1974", "1971", "1980", "1998"], ans: "1974" },
+    { q: "भारत का दूसरा परमाणु परीक्षण कब हुआ?", opt: ["1985", "1998", "2000", "2005"], ans: "1998" },
+    { q: "ताजमहल किसने बनवाया?", opt: ["अकबर", "शाहजहाँ", "जहाँगीर", "औरंगज़ेब"], ans: "शाहजहाँ" },
+    { q: "कुतुबमीनार कहाँ स्थित है?", opt: ["दिल्ली", "आगरा", "जयपुर", "लखनऊ"], ans: "दिल्ली" },
+    { q: "गेटवे ऑफ इंडिया कहाँ है?", opt: ["दिल्ली", "मुंबई", "कोलकाता", "चेन्नई"], ans: "मुंबई" },
+    { q: "स्वर्ण मंदिर कहाँ स्थित है?", opt: ["दिल्ली", "अमृतसर", "लखनऊ", "जयपुर"], ans: "अमृतसर" },
+    { q: "चारमीनार कहाँ है?", opt: ["दिल्ली", "हैदराबाद", "लखनऊ", "जयपुर"], ans: "हैदराबाद" },
+    { q: "दुनिया का सबसे छोटा महाद्वीप कौन सा है?", opt: ["अफ्रीका", "यूरोप", "ऑस्ट्रेलिया", "अंटार्कटिका"], ans: "ऑस्ट्रेलिया" },
+    { q: "दुनिया का सबसे बड़ा महाद्वीप कौन सा है?", opt: ["अफ्रीका", "एशिया", "यूरोप", "ऑस्ट्रेलिया"], ans: "एशिया" },
+    { q: "दुनिया की सबसे लंबी नदी कौन सी है?", opt: ["नाइल", "अमेज़न", "गंगा", "मिसीसिपी"], ans: "नाइल" },
+    { q: "विश्व का सबसे बड़ा रेगिस्तान कौन सा है?", opt: ["सहारा", "गोबी", "कालाहारी", "थार"], ans: "सहारा" },
+    { q: "विश्व का सबसे बड़ा द्वीप कौन सा है?", opt: ["ग्रीनलैंड", "न्यू गिनी", "बोर्नियो", "मेडागास्कर"], ans: "ग्रीनलैंड" },
+    { q: "विश्व का सबसे ऊँचा जलप्रपात कौन सा है?", opt: ["नियाग्रा", "एंजल फॉल्स", "विक्टोरिया फॉल्स", "जोग फॉल्स"], ans: "एंजल फॉल्स" },
+    { q: "विश्व का सबसे बड़ा देश क्षेत्रफल के अनुसार कौन सा है?", opt: ["भारत", "अमेरिका", "कनाडा", "रूस"], ans: "रूस" },
+    { q: "विश्व का सबसे अधिक जनसंख्या वाला देश कौन सा है? (2023)", opt: ["भारत", "चीन", "अमेरिका", "रूस"], ans: "भारत" },
+    { q: "UNO (संयुक्त राष्ट्र संगठन) की स्थापना कब हुई?", opt: ["1942", "1945", "1950", "1960"], ans: "1945" },
+    { q: "UNO का मुख्यालय कहाँ है?", opt: ["जिनेवा", "वॉशिंगटन", "न्यूयॉर्क", "पेरिस"], ans: "न्यूयॉर्क" }
+  ]
+},
+    2: {title:"Mock Test 2", questions:[{ q:"{ Mock Test 2 yaha daale }", opt:["A","B","C","D"], ans:"A" }]},
+    3: {title:"Mock Test 3", questions:[{ q:"{ Mock Test 3 yaha daale }", opt:["A","B","C","D"], ans:"A" }]},
+    4: {title:"Mock Test 4", questions:[{ q:"{ Mock Test 4 yaha daale }", opt:["A","B","C","D"], ans:"A" }]},
+    5: {title:"Mock Test 5", questions:[{ q:"{ Mock Test 5 yaha daale }", opt:["A","B","C","D"], ans:"A" }]},
+    6: {title:"Mock Test 6", questions:[{ q:"{ Mock Test 6 yaha daale }", opt:["A","B","C","D"], ans:"A" }]},
+    7: {title:"Mock Test 7", questions:[{ q:"{ Mock Test 7 yaha daale }", opt:["A","B","C","D"], ans:"A" }]},
+    8: {title:"Mock Test 8", questions:[{ q:"{ Mock Test 8 yaha daale }", opt:["A","B","C","D"], ans:"A" }]},
+    9: {title:"Mock Test 9", questions:[{ q:"{ Mock Test 9 yaha daale }", opt:["A","B","C","D"], ans:"A" }]},
+    10:{title:"Mock Test 10",questions:[{ q:"{ Mock Test 10 yaha daale }",opt:["A","B","C","D"],ans:"A" }]},
+    11:{title:"Mock Test 11",questions:[{ q:"{ Mock Test 11 yaha daale }",opt:["A","B","C","D"],ans:"A" }]},
+    12:{title:"Mock Test 12",questions:[{ q:"{ Mock Test 12 yaha daale }",opt:["A","B","C","D"],ans:"A" }]},
+    13:{title:"Mock Test 13",questions:[{ q:"{ Mock Test 13 yaha daale }",opt:["A","B","C","D"],ans:"A" }]},
+    14:{title:"Mock Test 14",questions:[{ q:"{ Mock Test 14 yaha daale }",opt:["A","B","C","D"],ans:"A" }]},
+    15:{title:"Mock Test 15",questions:[{ q:"{ Mock Test 15 yaha daale }",opt:["A","B","C","D"],ans:"A" }]},
+    16:{title:"Mock Test 16",questions:[{ q:"{ Mock Test 16 yaha daale }",opt:["A","B","C","D"],ans:"A" }]},
+    17:{title:"Mock Test 17",questions:[{ q:"{ Mock Test 17 yaha daale }",opt:["A","B","C","D"],ans:"A" }]},
+    18:{title:"Mock Test 18",questions:[{ q:"{ Mock Test 18 yaha daale }",opt:["A","B","C","D"],ans:"A" }]},
+    19:{title:"Mock Test 19",questions:[{ q:"{ Mock Test 19 yaha daale }",opt:["A","B","C","D"],ans:"A" }]},
+    20:{title:"Mock Test 20",questions:[{ q:"{ Mock Test 20 yaha daale }",opt:["A","B","C","D"],ans:"A" }]},
+    21:{title:"Mock Test 21",questions:[{ q:"{ Mock Test 21 yaha daale }",opt:["A","B","C","D"],ans:"A" }]},
+    22:{title:"Mock Test 22",questions:[{ q:"{ Mock Test 22 yaha daale }",opt:["A","B","C","D"],ans:"A" }]},
+    23:{title:"Mock Test 23",questions:[{ q:"{ Mock Test 23 yaha daale }",opt:["A","B","C","D"],ans:"A" }]},
+    24:{title:"Mock Test 24",questions:[{ q:"{ Mock Test 24 yaha daale }",opt:["A","B","C","D"],ans:"A" }]},
+    25:{title:"Mock Test 25",questions:[{ q:"{ Mock Test 25 yaha daale }",opt:["A","B","C","D"],ans:"A" }]},
+    26:{title:"Mock Test 26",questions:[{ q:"{ Mock Test 26 yaha daale }",opt:["A","B","C","D"],ans:"A" }]},
+    27:{title:"Mock Test 27",questions:[{ q:"{ Mock Test 27 yaha daale }",opt:["A","B","C","D"],ans:"A" }]},
+    28:{title:"Mock Test 28",questions:[{ q:"{ Mock Test 28 yaha daale }",opt:["A","B","C","D"],ans:"A" }]},
+    29:{title:"Mock Test 29",questions:[{ q:"{ Mock Test 29 yaha daale }",opt:["A","B","C","D"],ans:"A" }]},
+    30:{title:"Mock Test 30",questions:[{ q:"{ Mock Test 30 yaha daale }",opt:["A","B","C","D"],ans:"A" }]},
+    31:{title:"Mock Test 31",questions:[{ q:"{ Mock Test 31 yaha daale }",opt:["A","B","C","D"],ans:"A" }]},
+    32:{title:"Mock Test 32",questions:[{ q:"{ Mock Test 32 yaha daale }",opt:["A","B","C","D"],ans:"A" }]},
+    33:{title:"Mock Test 33",questions:[{ q:"{ Mock Test 33 yaha daale }",opt:["A","B","C","D"],ans:"A" }]},
+    34:{title:"Mock Test 34",questions:[{ q:"{ Mock Test 34 yaha daale }",opt:["A","B","C","D"],ans:"A" }]},
+    35:{title:"Mock Test 35",questions:[{ q:"{ Mock Test 35 yaha daale }",opt:["A","B","C","D"],ans:"A" }]},
+    36:{title:"Mock Test 36",questions:[{ q:"{ Mock Test 36 yaha daale }",opt:["A","B","C","D"],ans:"A" }]},
+    37:{title:"Mock Test 37",questions:[{ q:"{ Mock Test 37 yaha daale }",opt:["A","B","C","D"],ans:"A" }]},
+    38:{title:"Mock Test 38",questions:[{ q:"{ Mock Test 38 yaha daale }",opt:["A","B","C","D"],ans:"A" }]},
+    39:{title:"Mock Test 39",questions:[{ q:"{ Mock Test 39 yaha daale }",opt:["A","B","C","D"],ans:"A" }]},
+    40:{title:"Mock Test 40",questions:[{ q:"{ Mock Test 40 yaha daale }",opt:["A","B","C","D"],ans:"A" }]},
+    41:{title:"Mock Test 41",questions:[{ q:"{ Mock Test 41 yaha daale }",opt:["A","B","C","D"],ans:"A" }]},
+    42:{title:"Mock Test 42",questions:[{ q:"{ Mock Test 42 yaha daale }",opt:["A","B","C","D"],ans:"A" }]},
+    43:{title:"Mock Test 43",questions:[{ q:"{ Mock Test 43 yaha daale }",opt:["A","B","C","D"],ans:"A" }]},
+    44:{title:"Mock Test 44",questions:[{ q:"{ Mock Test 44 yaha daale }",opt:["A","B","C","D"],ans:"A" }]},
+    45:{title:"Mock Test 45",questions:[{ q:"{ Mock Test 45 yaha daale }",opt:["A","B","C","D"],ans:"A" }]},
+    46:{title:"Mock Test 46",questions:[{ q:"{ Mock Test 46 yaha daale }",opt:["A","B","C","D"],ans:"A" }]},
+    47:{title:"Mock Test 47",questions:[{ q:"{ Mock Test 47 yaha daale }",opt:["A","B","C","D"],ans:"A" }]},
+    48:{title:"Mock Test 48",questions:[{ q:"{ Mock Test 48 yaha daale }",opt:["A","B","C","D"],ans:"A" }]},
+    49:{title:"Mock Test 49",questions:[{ q:"{ Mock Test 49 yaha daale }",opt:["A","B","C","D"],ans:"A" }]},
+    50:{title:"Mock Test 50",questions:[{ q:"{ Mock Test 50 yaha daale }",opt:["A","B","C","D"],ans:"A" }]}
+  };
+
+  // ================== STATE ==================
+  let currentMock=null,idx=0,answers=[],time=60*60,tick=null;
+
+  const $=id=>document.getElementById(id);
+  const $start=$("start"),$quiz=$("quiz"),$result=$("result");
+  const $timer=$("timer"),$qNo=$("qNo"),$qTotal=$("qTotal"),$qText=$("qText"),$opts=$("options");
+
+  // Init Mock List
+  const mockList=$("mockList");
+  Object.keys(MOCKS).forEach(id=>{
+    const btn=document.createElement("button");
+    btn.className="btn outline";
+    btn.style.margin="5px";
+    btn.textContent=MOCKS[id].title;
+    btn.onclick=()=>startMock(id);
+    mockList.appendChild(btn);
+  });
+
+  function startMock(id){
+    currentMock=MOCKS[id];
+    idx=0;
+    answers=Array(currentMock.questions.length).fill(null);
+    time=60*60;
+    $start.style.display="none";
+    $quiz.style.display="block";
+    $qTotal.textContent=currentMock.questions.length;
+    render();startTimer();
+  }
+
+  function render(){
+    const q=currentMock.questions[idx];
+    $qNo.textContent=idx+1;
+    $qText.textContent=`प्रश्न ${idx+1}: ${q.q}`;
+    let html="";
+    q.opt.forEach(o=>{
+      const checked=(answers[idx]===o)?"checked":"";
+      html+=`<label class="opt">
+        <input type="radio" name="q${idx}" value="${o}" ${checked}
+          onclick="answers[${idx}]='${o}'">
+        <span>${o}</span>
+      </label>`;
+    });
+    $opts.innerHTML=html;
+  }
+
+  function nextQ(){if(idx<currentMock.questions.length-1){idx++;render();}}
+  function prevQ(){if(idx>0){idx--;render();}}
+
+  function startTimer(){
+    clearInterval(tick);
+    tick=setInterval(()=>{
+      time--;const m=Math.floor(time/60),s=time%60;
+      $timer.textContent=`${m}:${s<10?'0':''}${s}`;
+      if(time<=0){clearInterval(tick);submitTest();}
+    },1000);
+  }
+
+  function submitTest(){
+    clearInterval(tick);
+    let score=0,review="";
+    currentMock.questions.forEach((q,i)=>{
+      const ua=answers[i];
+      if(ua===q.ans) score++;
+      const correct=q.ans;
+      const good=ua===correct;
+      review+=`<p><b>Q${i+1}.</b> ${q.q}<br/>
+      आपका उत्तर: <span class="${good?'good':'bad'}">${ua??"नहीं चुना"}</span><br/>
+      सही उत्तर: <b>${correct}</b></p><hr/>`;
+    });
+    $("score").textContent=`${score}/${currentMock.questions.length}`;
+    $("review").innerHTML=review;
+    $quiz.style.display="none";$result.style.display="block";
+  }
+
+  function resetAll(){
+    $result.style.display="none";$start.style.display="block";currentMock=null;
+  }
+
+  window.nextQ=nextQ;
+  window.prevQ=prevQ;
+  window.submitTest=submitTest;
+  window.resetAll=resetAll;
+</script>
+
+</body>
+</html>
